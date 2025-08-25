@@ -1,37 +1,54 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+'use client';
+
+import { Provider } from 'react-redux';
 import "./globals.css";
-import { Providers } from "./providers";
+import { store } from '../store';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { useState, useMemo } from 'react';
+import AppBar from '@/components/Layout/AppBar';
+import Drawer from '@/components/Layout/Drawer';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const [darkMode, setDarkMode] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: darkMode ? 'dark' : 'light',
+          primary: {
+            main: '#2196f3',
+          },
+        },
+      }),
+    [darkMode]
+  );
 
-export const metadata: Metadata = {
-  title: "Mini Blog",
-  description: "CRUD app with Next.js 14, Redux Toolkit, Material UI",
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <Providers>{children}</Providers>
+      <body>
+        <Provider store={store}>
+          <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <AppBar 
+              darkMode={darkMode} 
+              setDarkMode={setDarkMode}
+              drawerOpen={drawerOpen}
+              setDrawerOpen={setDrawerOpen}
+            />
+            <Drawer 
+              open={drawerOpen} 
+              setOpen={setDrawerOpen}
+            />
+            <main style={{ marginTop: '64px', padding: '20px' }}>
+              {children}
+            </main>
+          </ThemeProvider>
+        </Provider>
       </body>
     </html>
   );
 }
- 
 

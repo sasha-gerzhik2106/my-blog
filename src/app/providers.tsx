@@ -1,28 +1,48 @@
-"use client";
+'use client';
 
-import { Provider, useSelector } from "react-redux";
-import { store } from "../../store/store";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
-import CssBaseline from "@mui/material/CssBaseline";
-
-function ThemeRegistry({ children }: { children: React.ReactNode }) {
-  const mode = useSelector((state: any) => state.theme.mode);
-  const theme = createTheme({ palette: { mode } });
-
-  return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      {children}
-    </ThemeProvider>
-  );
-}
-
+import { Provider } from 'react-redux';
+import { store } from '@/store';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { useState, useMemo } from 'react';
+import AppBar from '@/components/Layout/AppBar';
+import Drawer from '@/components/Layout/Drawer';
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const [darkMode, setDarkMode] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: darkMode ? 'dark' : 'light',
+          primary: {
+            main: '#2196f3',
+          },
+        },
+      }),
+    [darkMode]
+  );
+
   return (
     <Provider store={store}>
-      <ThemeRegistry>{children}</ThemeRegistry>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppBar 
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode}
+          drawerOpen={drawerOpen}
+          setDrawerOpen={setDrawerOpen}
+        />
+        <Drawer 
+          open={drawerOpen} 
+          setOpen={setDrawerOpen}
+        />
+        <main style={{ marginTop: '64px', padding: '20px', minHeight: 'calc(100vh - 64px)' }}>
+          {children}
+        </main>
+      </ThemeProvider>
     </Provider>
   );
 }
-
